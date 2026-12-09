@@ -1,6 +1,8 @@
 /*******************************************************************************
- *
- *
+ * Filename: banking.h
+ * Author: Gabi Heuser
+ * Date: 12/8/26
+ * Description: header file for server.c and client.c
  *******************************************************************************/
 #ifndef BANK_H
 #define BANK_H
@@ -20,7 +22,7 @@
 
 //pipe names
 #define request_pipe "server_request"
-#define reply_pipe "server_reply"
+#define reply_pipe "reply_%d"
 
 //structs to pass
 
@@ -28,6 +30,7 @@ typedef struct {
     int command;
     int account;
     double amount;
+    pid_t pid;
 } Request;
 
 typedef struct {

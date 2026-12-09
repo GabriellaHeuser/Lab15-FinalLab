@@ -1,6 +1,9 @@
 /*******************************************************************************
- *
- *
+ * Filename: client.c
+ * Author: Gabi Heuser
+ * Date: 12/8/26
+ * Compile: make
+ * Run: ./client
  *******************************************************************************/
 
  #include "banking.h"
@@ -8,23 +11,28 @@
  #define BUF_SIZE 100
 
  int main(void){
-    //open pipes
-    int request = open(request_pipe, O_WRONLY);
-    int reply = open(reply_pipe, O_RDONLY);
+    //create personal pipe to get information from server
+    char my_pipe[BUF_SIZE];
+    snprintf(my_pipe, sizeof(my_pipe), reply_pipe, (int)getpid()); //use pid to identify specific pipe
+    mkfifo(my_pipe, 0777);
 
-    if (request == -1 || reply == -1){
+    //open server's pipe
+    int request = open(request_pipe, O_WRONLY);
+    if (request == -1){
         perror("open");
+        unlink(my_pipe);
         return 1;
     }
 
     while(1){
         char buffer[BUF_SIZE];
         Request req = {0};
+        req.pid = getpid();
 
         printf("Enter account number: ");
         if (fgets(buffer, sizeof(buffer), stdin) == NULL) {
             printf("Error reading input.\n");
-            continue;
+            break;
         }
         if (!strcmp(buffer, "exit\n")){
             printf("Exiting...\n");
@@ -45,7 +53,7 @@
 
         if (fgets(buffer, sizeof(buffer), stdin) == NULL) {
             printf("Error reading input.\n");
-            continue;
+            break;
         }
 
         if (sscanf(buffer, "%d", &req.command) != 1) {
@@ -66,7 +74,7 @@
                 printf("Amount: ");
             if (fgets(buffer, sizeof(buffer), stdin) == NULL) {
                 printf("Error reading input.\n");
-                continue;
+                break;
             }
 
             if (sscanf(buffer, "%lf", &req.amount) != 1) {
@@ -80,11 +88,20 @@
 
         write(request, &req, sizeof(req));
 
+        int reply = open(my_pipe, O_RDONLY);   // waits for the server
+        if (reply == -1){
+            perror("open");
+            break;
+        }
+
         Reply rep;
+        //check for read error
         if (read(reply, &rep, sizeof(rep)) != sizeof(rep)) {
             printf("No reply from server.\n");
-            return 1;
+            close(reply);
+            break;
         }
+        close(reply);
 
         if(rep.success){
             printf("Updated balance: %.2f\n", rep.balance);
@@ -94,6 +111,6 @@
     }      
 
     close(request);
-    close(reply);
+    unlink(my_pipe);
     return 0;
  }

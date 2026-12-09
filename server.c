@@ -1,6 +1,9 @@
 /*******************************************************************************
- *
- *
+ * Filename: server.c
+ * Author: Gabi Heuser
+ * Date: 12/8/26
+ * Compile: make
+ * Run: ./server
  *******************************************************************************/
 
  #include "banking.h"
@@ -8,13 +11,12 @@
  int main(void){
     //create pipes
     mkfifo(request_pipe, 0777);
-    mkfifo(reply_pipe, 0777);
 
     //open pipes
     int request = open(request_pipe, O_RDONLY);
-    int reply = open(reply_pipe, O_WRONLY);
+    int keepOpen = open(request_pipe, O_WRONLY); //lets server wait for clients
     
-    if (request == -1 || reply == -1){
+    if (request == -1 || keepOpen == -1){
         perror("open");
         return 1;
     }
@@ -53,14 +55,22 @@
         if (req.account >= 1 && req.account <= 200) {
                 rep.balance = balances[req.account - 1];
         }
+
+        char client_pipe[100]; //name for client pipe based on pid
+        snprintf(client_pipe, sizeof(client_pipe), reply_pipe, (int)req.pid);
+
+        int reply = open(client_pipe, O_WRONLY); //open pipe for this client
+        if (reply == -1){
+            perror("open");
+            continue;
+        }
         write(reply, &rep, sizeof(rep));
+        close(reply);
     }
 
     //cleanup
     close(request);
-    close(reply);
-
+    close(keepOpen);
     unlink(request_pipe);
-    unlink(reply_pipe);
     return 0;
  }
