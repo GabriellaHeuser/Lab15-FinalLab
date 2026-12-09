@@ -8,11 +8,14 @@
 #define BANK_H
 
 //includes
+#include <stdio.h>
+#include <stdlib.h>
 #include <fcntl.h>
 #include <sys/stat.h>
 #include <unistd.h>
-#include <stdio.h>
 #include <string.h>
+#include <pthread.h>
+#include <signal.h>
 
 //command int definitions
 #define BALANCE  1

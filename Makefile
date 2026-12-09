@@ -1,6 +1,6 @@
 CC=gcc
-CFLAGS=-c -Wall -g
-LDFLAGS=
+CFLAGS=-c -Wall -g 
+LDFLAGS= -pthread
 SOURCES= server.c client.c
 OBJECTS=$(SOURCES:.c=.o)
 SERVER_OBJECTS= server.o
