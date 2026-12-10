@@ -51,7 +51,7 @@
         close(request);
         close(keepOpen);
         unlink(request_pipe);
-        pthread_mutex_destroy(balanceLock);
+        pthread_mutex_destroy(&balanceLock);
         return 1;
     }
 
