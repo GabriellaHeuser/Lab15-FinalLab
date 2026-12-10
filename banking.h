@@ -16,6 +16,7 @@
 #include <string.h>
 #include <pthread.h>
 #include <signal.h>
+#include <time.h>
 
 //command int definitions
 #define BALANCE  1

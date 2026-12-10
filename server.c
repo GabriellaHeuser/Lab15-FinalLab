@@ -10,9 +10,11 @@
 
  double balances[200] = {0};
  pthread_mutex_t balanceLock;
-
+ FILE *fp; //filepointer to transcript log
 
  void* handle_request(void* arg);
+
+ void write_to_log(FILE* fp, int accountNum, char *command, double amount, double balance, int pid);
 
  void handler(int sig, siginfo_t *info, void *context)
  {
@@ -42,7 +44,15 @@
     //create mutex
     pthread_mutex_init(&balanceLock, NULL);
     
+    //open transcript log
+    fp = fopen("transcriptlog.txt", "w");
+    if (!fp){
+        fputs("Error opening transcript log\n", stderr);
+        exit(1);
+    }
+
     Request req;
+
     //continuously waits until CTRL+C interrupts and returns -1
     while(read(request, &req, sizeof(req)) == sizeof(req)){
         //make a copy of the request
@@ -84,18 +94,22 @@
         switch (req.command){
             case BALANCE:
                 rep.success = 1;
+                write_to_log(fp, req.account, "Check Balance", req.amount, balances[req.account - 1], req.pid);
                 break;
             case DEPOSIT:
                 balances[req.account - 1] += req.amount;
                 rep.success = 1;
+                write_to_log(fp, req.account, "Deposit", req.amount, balances[req.account - 1], req.pid);
                 break;
             case WITHDRAW:
                 if (balances[req.account - 1] < req.amount){
                     printf("overdraft\n");
+                    write_to_log(fp, req.account, "Overdraft", req.amount, balances[req.account - 1], req.pid);
                     rep.success = 0;
                 } else {
                     balances[req.account - 1] -= req.amount;
                     rep.success = 1;
+                    write_to_log(fp, req.account, "Withdrawal", req.amount, balances[req.account - 1], req.pid);
                 }
                 break;
         }
@@ -118,3 +132,13 @@
     close(reply);
     return NULL;
  }
+
+ void write_to_log(FILE* fp, int accountNum, char *command, double amount, double balance, int pid){
+    time_t now = time(NULL);
+    char *time_str = ctime(&now);
+    if (!strcmp(command, "Check Balance")){
+        fprintf(fp, "%s - Account: %d - %s - Balance: $%.2f - PID Caller: %d\n", time_str, accountNum, command, balance, pid);
+    } else {
+        fprintf(fp, "%s - Account: %d - %s - Amount: $%.2f - Balance: $%.2f - PID Caller: %d\n", time_str, accountNum, command, amount, balance, pid);
+    }
+}
