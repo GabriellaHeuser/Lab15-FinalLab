@@ -48,7 +48,11 @@
     fp = fopen("transcriptlog.txt", "w");
     if (!fp){
         fputs("Error opening transcript log\n", stderr);
-        exit(1);
+        close(request);
+        close(keepOpen);
+        unlink(request_pipe);
+        pthread_mutex_destroy(balanceLock);
+        return 1;
     }
 
     Request req;
@@ -75,6 +79,7 @@
     
     //cleanup (after CTRL+C handled)
     printf("\nServer shutting down...\n");
+    fclose(fp);
     close(request);
     close(keepOpen);
     unlink(request_pipe);
