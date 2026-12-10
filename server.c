@@ -112,6 +112,7 @@
                     write_to_log(fp, req.account, "Overdraft", req.amount, balances[req.account - 1], req.pid);
                     rep.success = 0;
                 } else {
+                    //sleep(5); //for testing purposes
                     balances[req.account - 1] -= req.amount;
                     rep.success = 1;
                     write_to_log(fp, req.account, "Withdrawal", req.amount, balances[req.account - 1], req.pid);

@@ -1,8 +1,12 @@
-Thu Dec 10 09:14:17 2026
- - Account: 1 - Deposit - Amount: $100.00 - Balance: $100.00 - PID Caller: 968
-Thu Dec 10 09:14:58 2026
- - Account: 1 - Withdrawal - Amount: $50.00 - Balance: $50.00 - PID Caller: 968
-Thu Dec 10 09:15:01 2026
- - Account: 1 - Check Balance - Balance: $50.00 - PID Caller: 968
-Thu Dec 10 09:15:08 2026
- - Account: 3 - Overdraft - Amount: $1.00 - Balance: $0.00 - PID Caller: 968
+Thu Dec 10 13:11:47 2026
+ - Account: 1 - Deposit - Amount: $100.00 - Balance: $100.00 - PID Caller: 2007
+Thu Dec 10 13:11:50 2026
+ - Account: 1 - Check Balance - Balance: $100.00 - PID Caller: 2007
+Thu Dec 10 13:11:54 2026
+ - Account: 1 - Check Balance - Balance: $100.00 - PID Caller: 2008
+Thu Dec 10 13:12:10 2026
+ - Account: 1 - Withdrawal - Amount: $80.00 - Balance: $20.00 - PID Caller: 2007
+Thu Dec 10 13:12:10 2026
+ - Account: 1 - Overdraft - Amount: $80.00 - Balance: $20.00 - PID Caller: 2008
+Thu Dec 10 13:12:22 2026
+ - Account: 1 - Check Balance - Balance: $20.00 - PID Caller: 2008
